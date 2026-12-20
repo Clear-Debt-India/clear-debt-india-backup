@@ -279,13 +279,28 @@ ul {
 }
 
 .btn-primary {
-  background: var(--emerald);
+  background: var(--btn-primary-bg, var(--emerald));
   color: var(--accent-contrast);
 }
 
 .btn-primary:hover {
-  background: var(--emerald-dark);
+  background: var(--btn-primary-hover, var(--emerald-dark));
   color: #FFFFFF;
+}
+
+:root:not([data-theme]) .btn-primary,
+[data-theme="navy-emerald"] .btn-primary {
+  background: var(--btn-primary-bg, #047857);
+}
+
+:root:not([data-theme]) .btn-primary:hover,
+[data-theme="navy-emerald"] .btn-primary:hover {
+  background: var(--btn-primary-hover, #065F46);
+}
+
+.btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
 }
 
 .btn-outline-light {
@@ -588,6 +603,18 @@ select:focus {
   color: var(--text-muted);
   text-align: center;
   margin-top: 0.75rem;
+}
+
+.hp-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+body.modal-open {
+  overflow: hidden;
 }
 
 .success-box {
@@ -1353,14 +1380,21 @@ input[type="range"] {
   position: fixed;
   bottom: 20px;
   right: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
   background: var(--whatsapp);
   color: #FFFFFF;
-  padding: 0.75rem 1.2rem;
+  padding: 0.72rem 1.15rem;
   border-radius: 999px;
   font-weight: 700;
   font-size: 0.9rem;
   box-shadow: 0 6px 18px rgba(22, 163, 74, 0.35);
   z-index: 150;
+}
+
+.floating-wa-icon {
+  flex-shrink: 0;
 }
 
 .floating-wa:hover {

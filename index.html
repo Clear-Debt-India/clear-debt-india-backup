@@ -223,7 +223,7 @@
           <a href="#process" class="nav-link">How It Works</a>
           <a href="#faq" class="nav-link">RBI FAQ</a>
           <a
-            href="https://wa.me/919999999999?text=Hi%20Cleardebt%20Solutions%2C%20I%20need%20help%20with%20debt%20relief."
+            href="https://wa.me/918743934408?text=Hi%20Cleardebt%20Solutions%2C%20I%20need%20help%20with%20debt%20relief."
             target="_blank"
             rel="noopener"
             class="btn btn-whatsapp-sm"
@@ -236,6 +236,8 @@
           class="menu-toggle"
           id="menuToggle"
           aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="navMenu"
         >
           <span></span>
           <span></span>
@@ -296,6 +298,7 @@
                     type="text"
                     id="fullName"
                     name="fullName"
+                    autocomplete="name"
                     placeholder="e.g., Rahul Sharma"
                     required
                   />
@@ -309,7 +312,9 @@
                       type="tel"
                       id="phone"
                       name="phone"
-                      maxlength="10"
+                      maxlength="16"
+                      inputmode="tel"
+                      autocomplete="tel-national"
                       placeholder="9876543210"
                       required
                     />
@@ -364,13 +369,28 @@
                   </div>
                 </div>
 
+                <div class="hp-field" aria-hidden="true">
+                  <label for="eligibilityWebsite">Website</label>
+                  <input
+                    type="text"
+                    id="eligibilityWebsite"
+                    name="website"
+                    tabindex="-1"
+                    autocomplete="off"
+                  />
+                </div>
+
                 <p
                   class="form-error"
                   id="eligibilityError"
                   aria-live="polite"
                 ></p>
 
-                <button type="submit" class="btn btn-primary btn-block">
+                <button
+                  type="submit"
+                  class="btn btn-primary btn-block"
+                  id="eligibilitySubmitBtn"
+                >
                   Request Free Case Review
                 </button>
                 <p class="form-note">
@@ -797,15 +817,22 @@
               <button
                 type="button"
                 class="accordion-trigger"
+                id="faq-trigger-1"
                 aria-expanded="false"
+                aria-controls="faq-panel-1"
               >
                 <span
                   >What are the RBI rules for recovery agent calling
                   hours?</span
                 >
-                <span class="accordion-icon">+</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
               </button>
-              <div class="accordion-content">
+              <div
+                class="accordion-content"
+                id="faq-panel-1"
+                role="region"
+                aria-labelledby="faq-trigger-1"
+              >
                 <p>
                   Under RBI Fair Practices Code guidelines, banks, NBFCs, and
                   their recovery agents can only contact borrowers between
@@ -821,15 +848,22 @@
               <button
                 type="button"
                 class="accordion-trigger"
+                id="faq-trigger-2"
                 aria-expanded="false"
+                aria-controls="faq-panel-2"
               >
                 <span
                   >Can recovery agents enter my home or seize assets for an
                   unsecured loan?</span
                 >
-                <span class="accordion-icon">+</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
               </button>
-              <div class="accordion-content">
+              <div
+                class="accordion-content"
+                id="faq-panel-2"
+                role="region"
+                aria-labelledby="faq-trigger-2"
+              >
                 <p>
                   No. Unsecured loans (personal loans and credit cards) have no
                   collateral. Recovery agents cannot force entry into your
@@ -843,12 +877,19 @@
               <button
                 type="button"
                 class="accordion-trigger"
+                id="faq-trigger-3"
                 aria-expanded="false"
+                aria-controls="faq-panel-3"
               >
                 <span>Will structured debt resolution affect my CIBIL score?</span>
-                <span class="accordion-icon">+</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
               </button>
-              <div class="accordion-content">
+              <div
+                class="accordion-content"
+                id="faq-panel-3"
+                role="region"
+                aria-labelledby="faq-trigger-3"
+              >
                 <p>
                   Yes, an account closed below full balance is reported
                   accordingly on your credit report, which temporarily lowers
@@ -863,15 +904,22 @@
               <button
                 type="button"
                 class="accordion-trigger"
+                id="faq-trigger-4"
                 aria-expanded="false"
+                aria-controls="faq-panel-4"
               >
                 <span
                   >What should I do if I receive a Section 138 or Arbitration
                   notice?</span
                 >
-                <span class="accordion-icon">+</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
               </button>
-              <div class="accordion-content">
+              <div
+                class="accordion-content"
+                id="faq-panel-4"
+                role="region"
+                aria-labelledby="faq-trigger-4"
+              >
                 <p>
                   Never ignore a formal legal or arbitration notice. Share a
                   copy with our team immediately so we can verify its
@@ -885,15 +933,22 @@
               <button
                 type="button"
                 class="accordion-trigger"
+                id="faq-trigger-5"
                 aria-expanded="false"
+                aria-controls="faq-panel-5"
               >
                 <span
                   >Do I pay the closure amount to Cleardebt Solutions or the
                   bank?</span
                 >
-                <span class="accordion-icon">+</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
               </button>
-              <div class="accordion-content">
+              <div
+                class="accordion-content"
+                id="faq-panel-5"
+                role="region"
+                aria-labelledby="faq-trigger-5"
+              >
                 <p>
                   You always pay the final closure amount
                   <strong>directly to your bank or NBFC</strong> only after we
@@ -932,8 +987,13 @@
         <div class="footer-col">
           <h4>Contact Us</h4>
           <ul>
-            <li>Email: support@cleardebtsolutions.in</li>
-            <li>Phone: +91 87439 34408</li>
+            <li>
+              Email:
+              <a href="mailto:support@cleardebtsolutions.in"
+                >support@cleardebtsolutions.in</a
+              >
+            </li>
+            <li>Phone: <a href="tel:+918743934408">+91 87439 34408</a></li>
             <li>Hours: Mon – Sat, 10:00 AM – 7:00 PM IST</li>
           </ul>
         </div>
@@ -996,6 +1056,7 @@
                 type="text"
                 id="modalName"
                 name="modalName"
+                autocomplete="name"
                 placeholder="Enter your full name"
                 required
               />
@@ -1003,18 +1064,38 @@
 
             <div class="form-group">
               <label for="modalPhone">Mobile Number (+91) *</label>
+              <div class="phone-input">
+                <span class="country-code">+91</span>
+                <input
+                  type="tel"
+                  id="modalPhone"
+                  name="modalPhone"
+                  maxlength="16"
+                  inputmode="tel"
+                  autocomplete="tel-national"
+                  placeholder="10-digit mobile number"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="hp-field" aria-hidden="true">
+              <label for="modalWebsite">Website</label>
               <input
-                type="tel"
-                id="modalPhone"
-                name="modalPhone"
-                maxlength="10"
-                placeholder="10-digit mobile number"
-                required
+                type="text"
+                id="modalWebsite"
+                name="website"
+                tabindex="-1"
+                autocomplete="off"
               />
             </div>
 
             <p class="form-error" id="modalError" aria-live="polite"></p>
-            <button type="submit" class="btn btn-primary btn-block">
+            <button
+              type="submit"
+              class="btn btn-primary btn-block"
+              id="modalSubmitBtn"
+            >
               Request Callback
             </button>
           </form>
@@ -1206,13 +1287,25 @@
 
     <!-- ================= FLOATING WHATSAPP ================= -->
     <a
-      href="https://wa.me/919999999999?text=Hi%20Cleardebt%20Solutions%2C%20I%20would%20like%20a%20free%20debt%20consultation."
+      href="https://wa.me/918743934408?text=Hi%20Cleardebt%20Solutions%2C%20I%20would%20like%20a%20free%20debt%20consultation."
       target="_blank"
       rel="noopener"
       class="floating-wa"
       aria-label="Chat on WhatsApp"
     >
-      WhatsApp
+      <svg
+        class="floating-wa-icon"
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path
+          d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm5.82 14.01c-.24.68-1.42 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.37-.14-.19-1.18-1.57-1.18-3s.75-2.13 1.01-2.42c.27-.29.58-.36.77-.36h.56c.18 0 .42-.07.66.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.59.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.42.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.65-.14.27.1 1.69.8 1.98.94.29.14.48.22.55.34.07.12.07.7-.17 1.38Z"
+        />
+      </svg>
+      <span>WhatsApp</span>
     </a>
 
     <script src="script.js"></script>

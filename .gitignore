@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.local
+.env*.local
+
+# Vercel local artifacts
+.vercel/
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+*.log
