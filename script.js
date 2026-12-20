@@ -14,12 +14,56 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 /* ================= HELPER: INDIAN CURRENCY FORMAT ================= */
+let calcPrefillContext = null;
+
 function formatINR(amount) {
   return "₹" + Math.round(amount).toLocaleString("en-IN");
 }
 
+function sanitizeIndianPhone(raw) {
+  let digits = String(raw || "").replace(/\D/g, "");
+  if (digits.length === 12 && digits.startsWith("91")) {
+    digits = digits.slice(2);
+  } else if (digits.length === 11 && digits.startsWith("0")) {
+    digits = digits.slice(1);
+  }
+  return digits;
+}
+
 function isValidIndianPhone(phone) {
-  return /^[6-9]\d{9}$/.test(phone.trim());
+  return /^[6-9]\d{9}$/.test(sanitizeIndianPhone(phone));
+}
+
+async function submitLead(payload) {
+  try {
+    const response = await fetch("/api/leads", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+
+    let data = {};
+    try {
+      data = await response.json();
+    } catch (e) {}
+
+    if (!response.ok || !data.ok) {
+      return {
+        ok: false,
+        error:
+          data.error ||
+          "Could not submit your request right now. Please call or WhatsApp us at +91 87439 34408."
+      };
+    }
+
+    return { ok: true };
+  } catch (err) {
+    return {
+      ok: false,
+      error:
+        "Network error while sending your request. Please check your connection or WhatsApp us at +91 87439 34408."
+    };
+  }
 }
 
 /* ================= HELPER: EXPERIMENTAL FEATURE GATE ================= */
@@ -41,15 +85,37 @@ function initMobileMenu() {
 
   if (!toggleBtn || !navMenu) return;
 
+  function setMenuOpen(isOpen) {
+    navMenu.classList.toggle("open", isOpen);
+    toggleBtn.setAttribute("aria-expanded", String(isOpen));
+  }
+
   toggleBtn.addEventListener("click", () => {
-    navMenu.classList.toggle("open");
+    setMenuOpen(!navMenu.classList.contains("open"));
   });
 
   // Close menu when a link is clicked
   navMenu.querySelectorAll("a").forEach((link) => {
     link.addEventListener("click", () => {
-      navMenu.classList.remove("open");
+      setMenuOpen(false);
     });
+  });
+
+  document.addEventListener("click", (event) => {
+    if (
+      navMenu.classList.contains("open") &&
+      !navMenu.contains(event.target) &&
+      !toggleBtn.contains(event.target)
+    ) {
+      setMenuOpen(false);
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && navMenu.classList.contains("open")) {
+      setMenuOpen(false);
+      toggleBtn.focus();
+    }
   });
 }
 
@@ -61,18 +127,27 @@ function initEligibilityForm() {
   const successMsg = document.getElementById("successMessage");
   const errorEl = document.getElementById("eligibilityError");
   const resetBtn = document.getElementById("resetEligibilityBtn");
+  const submitBtn = document.getElementById("eligibilitySubmitBtn");
+  const websiteInput = document.getElementById("eligibilityWebsite");
 
   if (!form) return;
 
-  form.addEventListener("submit", (event) => {
+  let isSubmitting = false;
+  const defaultBtnText = submitBtn ? submitBtn.textContent.trim() : "Request Free Case Review";
+
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (isSubmitting) return;
     errorEl.textContent = "";
 
     const fullName = document.getElementById("fullName").value.trim();
-    const phone = document.getElementById("phone").value.trim();
+    const rawPhone = document.getElementById("phone").value;
+    const phone = sanitizeIndianPhone(rawPhone);
     const debtBracket = document.getElementById("debtBracket").value;
     const loanType = document.getElementById("loanType").value;
-    const harassment = form.querySelector('input[name="harassment"]:checked').value;
+    const harassmentInput = form.querySelector('input[name="harassment"]:checked');
+    const harassment = harassmentInput ? harassmentInput.value : "No";
+    const website = websiteInput ? websiteInput.value : "";
 
     if (fullName.length < 2) {
       errorEl.textContent = "Please enter your full name.";
@@ -89,22 +164,62 @@ function initEligibilityForm() {
       return;
     }
 
-    const priorityText =
-      harassment === "Yes"
-        ? "Our Anti-Harassment desk has marked your case as priority."
-        : "Our debt resolution advisor will review your details shortly.";
+    isSubmitting = true;
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Submitting...";
+    }
 
-    successMsg.textContent = `Thank you, ${fullName}. We received your ${loanType} enquiry (${debtBracket}). ${priorityText} We will contact you at +91 ${phone}.`;
+    const payload = {
+      source: "eligibility",
+      fullName,
+      phone,
+      debtBracket,
+      loanType,
+      harassment,
+      website
+    };
 
-    formWrapper.classList.add("hidden");
-    successBox.classList.remove("hidden");
+    if (calcPrefillContext) {
+      payload.creditCardDebt = calcPrefillContext.creditCardDebt;
+      payload.personalLoanDebt = calcPrefillContext.personalLoanDebt;
+    }
+
+    try {
+      const result = await submitLead(payload);
+      if (!result.ok) {
+        errorEl.textContent = result.error;
+        return;
+      }
+
+      const priorityText =
+        harassment === "Yes"
+          ? "Our Anti-Harassment desk has marked your case as priority."
+          : "Our debt resolution advisor will review your details shortly.";
+
+      successMsg.textContent = `Thank you, ${fullName}. We received your ${loanType} enquiry (${debtBracket}). ${priorityText} We will contact you at +91 ${phone}.`;
+
+      calcPrefillContext = null;
+      formWrapper.classList.add("hidden");
+      successBox.classList.remove("hidden");
+    } finally {
+      isSubmitting = false;
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = defaultBtnText;
+      }
+    }
   });
 
-  resetBtn.addEventListener("click", () => {
-    form.reset();
-    successBox.classList.add("hidden");
-    formWrapper.classList.remove("hidden");
-  });
+  if (resetBtn) {
+    resetBtn.addEventListener("click", () => {
+      form.reset();
+      errorEl.textContent = "";
+      calcPrefillContext = null;
+      successBox.classList.add("hidden");
+      formWrapper.classList.remove("hidden");
+    });
+  }
 }
 
 /* ================= 3. DEBT CALCULATOR ================= */
@@ -138,6 +253,9 @@ function initSavingsCalculator() {
   function formatCompactDonutINR(amount) {
     if (amount >= 10000000) {
       return "₹" + (amount / 10000000).toFixed(2).replace(/\.?0+$/, "") + "Cr";
+    }
+    if (amount >= 1000000) {
+      return "₹" + (amount / 100000).toFixed(1).replace(/\.0$/, "") + "L";
     }
     return formatINR(amount);
   }
@@ -188,16 +306,24 @@ function initSavingsCalculator() {
       const eligibilityCard = document.getElementById("eligibilityCard");
       const fullNameInput = document.getElementById("fullName");
 
-      if (bracketSelect && totalDebt > 0) {
-        bracketSelect.value = getDebtBracket(totalDebt);
-      }
-      if (loanTypeSelect) {
-        if (ccDebt > 0 && plDebt === 0) loanTypeSelect.value = "Credit Card";
-        else if (plDebt > 0 && ccDebt === 0) {
-          loanTypeSelect.value = "Personal Loan";
-        } else {
-          loanTypeSelect.value = "Both Personal & Credit Card";
+      if (totalDebt > 0) {
+        calcPrefillContext = {
+          creditCardDebt: ccDebt,
+          personalLoanDebt: plDebt
+        };
+        if (bracketSelect) {
+          bracketSelect.value = getDebtBracket(totalDebt);
         }
+        if (loanTypeSelect) {
+          if (ccDebt > 0 && plDebt === 0) loanTypeSelect.value = "Credit Card";
+          else if (plDebt > 0 && ccDebt === 0) {
+            loanTypeSelect.value = "Personal Loan";
+          } else {
+            loanTypeSelect.value = "Both Personal & Credit Card";
+          }
+        }
+      } else {
+        calcPrefillContext = null;
       }
       if (eligibilityCard) {
         eligibilityCard.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -227,25 +353,50 @@ function initServiceModal() {
   const modalSuccessText = document.getElementById("modalSuccessText");
   const modalServiceInput = document.getElementById("modalService");
   const modalError = document.getElementById("modalError");
+  const modalSubmitBtn = document.getElementById("modalSubmitBtn");
+  const modalWebsiteInput = document.getElementById("modalWebsite");
+  const modalNameInput = document.getElementById("modalName");
 
   if (!modal) return;
 
-  function openModal(serviceName) {
+  let isSubmitting = false;
+  let lastTriggerEl = null;
+  const defaultBtnText = modalSubmitBtn ? modalSubmitBtn.textContent.trim() : "Request Callback";
+
+  function getFocusableElements() {
+    return Array.from(
+      modal.querySelectorAll(
+        'button:not([disabled]), input:not([disabled]):not([tabindex="-1"]), select:not([disabled]), a[href]'
+      )
+    ).filter((el) => el.offsetParent !== null);
+  }
+
+  function openModal(serviceName, triggerEl) {
+    lastTriggerEl = triggerEl || null;
     modalForm.reset();
     modalError.textContent = "";
     modalServiceInput.value = serviceName;
     modalFormWrapper.classList.remove("hidden");
     modalSuccess.classList.add("hidden");
     modal.classList.remove("hidden");
+    document.body.classList.add("modal-open");
+    if (modalNameInput) {
+      setTimeout(() => modalNameInput.focus(), 50);
+    }
   }
 
   function closeModal() {
     modal.classList.add("hidden");
+    document.body.classList.remove("modal-open");
+    if (lastTriggerEl && typeof lastTriggerEl.focus === "function") {
+      lastTriggerEl.focus();
+    }
+    lastTriggerEl = null;
   }
 
   openBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
-      openModal(btn.dataset.service || "General Debt Consultation");
+      openModal(btn.dataset.service || "General Debt Consultation", btn);
     });
   });
 
@@ -259,20 +410,40 @@ function initServiceModal() {
     }
   });
 
-  // Close on Escape key
+  // Close on Escape key & trap Tab focus
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !modal.classList.contains("hidden")) {
+    if (modal.classList.contains("hidden")) return;
+
+    if (event.key === "Escape") {
       closeModal();
+      return;
+    }
+
+    if (event.key === "Tab") {
+      const focusable = getFocusableElements();
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     }
   });
 
-  modalForm.addEventListener("submit", (event) => {
+  modalForm.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (isSubmitting) return;
     modalError.textContent = "";
 
-    const name = document.getElementById("modalName").value.trim();
-    const phone = document.getElementById("modalPhone").value.trim();
+    const name = modalNameInput.value.trim();
+    const phone = sanitizeIndianPhone(document.getElementById("modalPhone").value);
     const service = modalServiceInput.value;
+    const website = modalWebsiteInput ? modalWebsiteInput.value : "";
 
     if (name.length < 2) {
       modalError.textContent = "Please enter your name.";
@@ -284,9 +455,37 @@ function initServiceModal() {
       return;
     }
 
-    modalSuccessText.textContent = `Thanks ${name}! Our advisor for "${service}" will call you on +91 ${phone} shortly.`;
-    modalFormWrapper.classList.add("hidden");
-    modalSuccess.classList.remove("hidden");
+    isSubmitting = true;
+    if (modalSubmitBtn) {
+      modalSubmitBtn.disabled = true;
+      modalSubmitBtn.textContent = "Submitting...";
+    }
+
+    try {
+      const result = await submitLead({
+        source: "service_modal",
+        fullName: name,
+        phone,
+        service,
+        website
+      });
+
+      if (!result.ok) {
+        modalError.textContent = result.error;
+        return;
+      }
+
+      modalSuccessText.textContent = `Thanks ${name}! Our advisor for "${service}" will call you on +91 ${phone} shortly.`;
+      modalFormWrapper.classList.add("hidden");
+      modalSuccess.classList.remove("hidden");
+      if (doneBtn) doneBtn.focus();
+    } finally {
+      isSubmitting = false;
+      if (modalSubmitBtn) {
+        modalSubmitBtn.disabled = false;
+        modalSubmitBtn.textContent = defaultBtnText;
+      }
+    }
   });
 }
 
@@ -360,6 +559,8 @@ function initThemeSwitcher() {
     "--teal",
     "--emerald",
     "--emerald-dark",
+    "--btn-primary-bg",
+    "--btn-primary-hover",
     "--accent-contrast",
     "--bg-body",
     "--bg-alt",
@@ -481,6 +682,8 @@ function initThemeSwitcher() {
       "--teal": isDark ? accentLight : accentDark,
       "--emerald": accent,
       "--emerald-dark": accentDark,
+      "--btn-primary-bg": accent,
+      "--btn-primary-hover": accentDark,
       "--accent-contrast": getContrastText(accent),
       "--bg-body": isDark ? "#0B1120" : "#FFFFFF",
       "--bg-alt": isDark ? "#0F172A" : "#F4F7FA",
