@@ -2,6 +2,7 @@
   "name": "clear-debt-india",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "Cleardebt Solutions India landing page with Vercel serverless email lead endpoint",
   "scripts": {
     "typecheck": "tsc --noEmit"
