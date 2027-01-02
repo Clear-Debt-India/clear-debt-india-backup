@@ -9,6 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initEligibilityForm();
   initSavingsCalculator();
   initServiceModal();
+  initTestimonialsSlider();
   initFaqAccordion();
 });
 
@@ -476,7 +477,297 @@ function initServiceModal() {
   });
 }
 
-/* ================= 5. FAQ ACCORDION ================= */
+/* ================= 5. TESTIMONIALS SLIDER ================= */
+function initTestimonialsSlider() {
+  const slider = document.getElementById("testimonialsSlider");
+  const viewport = document.getElementById("testimonialViewport");
+  const track = document.getElementById("testimonialTrack");
+  const dotsWrap = document.getElementById("testimonialDots");
+  const prevBtn = document.getElementById("testimonialPrev");
+  const nextBtn = document.getElementById("testimonialNext");
+  const counterEl = document.getElementById("testimonialCounter");
+  const progressBar = document.getElementById("testimonialProgressBar");
+
+  if (!slider || !viewport || !track) return;
+
+  const slides = Array.from(track.querySelectorAll(".testimonial-card"));
+  const totalSlides = slides.length;
+  if (totalSlides === 0) return;
+
+  const AUTOPLAY_DELAY = 7000;
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  let currentIndex = 0;
+  let perView = getPerView();
+  let maxIndex = Math.max(0, totalSlides - perView);
+  let autoplayTimer = null;
+  let isPaused = false;
+  let isDragging = false;
+  let pointerPending = false;
+  let pointerStartX = 0;
+  let pointerStartY = 0;
+  let dragDeltaX = 0;
+  let activePointerId = null;
+  let baseTranslateX = 0;
+
+  function getPerView() {
+    return window.innerWidth > 960 ? 2 : 1;
+  }
+
+  function getStepWidth() {
+    if (slides.length === 0) return 0;
+    const style = window.getComputedStyle(track);
+    const gap = parseFloat(style.gap || style.columnGap || "0") || 0;
+    return slides[0].getBoundingClientRect().width + gap;
+  }
+
+  function pad(num) {
+    return String(num).padStart(2, "0");
+  }
+
+  function renderDots() {
+    if (!dotsWrap) return;
+    dotsWrap.innerHTML = "";
+    const pageCount = maxIndex + 1;
+    for (let i = 0; i < pageCount; i += 1) {
+      const dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "slider-dot";
+      dot.setAttribute("role", "tab");
+      dot.setAttribute(
+        "aria-label",
+        perView > 1
+          ? `Show testimonials ${i + 1} to ${Math.min(i + perView, totalSlides)}`
+          : `Show testimonial ${i + 1} of ${totalSlides}`
+      );
+      dot.setAttribute("aria-selected", String(i === currentIndex));
+      dot.addEventListener("click", () => {
+        goTo(i);
+        restartAutoplay();
+      });
+      dotsWrap.appendChild(dot);
+    }
+  }
+
+  function updateUI(animate = true) {
+    const step = getStepWidth();
+    baseTranslateX = -currentIndex * step;
+    if (!animate) {
+      track.classList.add("is-dragging");
+    }
+    track.style.transform = `translate3d(${baseTranslateX}px, 0, 0)`;
+    if (!animate) {
+      track.offsetHeight;
+      track.classList.remove("is-dragging");
+    }
+
+    if (counterEl) {
+      if (perView > 1 && totalSlides > 1) {
+        const start = currentIndex + 1;
+        const end = Math.min(currentIndex + perView, totalSlides);
+        counterEl.textContent = `${pad(start)}–${pad(end)} / ${pad(totalSlides)}`;
+      } else {
+        counterEl.textContent = `${pad(currentIndex + 1)} / ${pad(totalSlides)}`;
+      }
+    }
+
+    if (dotsWrap) {
+      const dots = dotsWrap.querySelectorAll(".slider-dot");
+      dots.forEach((dot, idx) => {
+        dot.setAttribute("aria-selected", String(idx === currentIndex));
+      });
+    }
+
+    if (progressBar) {
+      const pct = maxIndex > 0 ? ((currentIndex + 1) / (maxIndex + 1)) * 100 : 100;
+      progressBar.style.width = `${pct}%`;
+    }
+
+    slides.forEach((slide, idx) => {
+      const isVisible = idx >= currentIndex && idx < currentIndex + perView;
+      slide.setAttribute("aria-hidden", String(!isVisible));
+    });
+  }
+
+  function goTo(index) {
+    if (maxIndex === 0) {
+      currentIndex = 0;
+    } else if (index > maxIndex) {
+      currentIndex = 0;
+    } else if (index < 0) {
+      currentIndex = maxIndex;
+    } else {
+      currentIndex = index;
+    }
+    updateUI(true);
+  }
+
+  function stopAutoplay() {
+    if (autoplayTimer) {
+      clearInterval(autoplayTimer);
+      autoplayTimer = null;
+    }
+  }
+
+  function startAutoplay() {
+    stopAutoplay();
+    if (prefersReducedMotion.matches || isPaused || maxIndex === 0 || document.hidden) return;
+    autoplayTimer = setInterval(() => {
+      goTo(currentIndex + 1);
+    }, AUTOPLAY_DELAY);
+  }
+
+  function restartAutoplay() {
+    stopAutoplay();
+    startAutoplay();
+  }
+
+  if (prevBtn) {
+    prevBtn.addEventListener("click", () => {
+      goTo(currentIndex - 1);
+      restartAutoplay();
+    });
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener("click", () => {
+      goTo(currentIndex + 1);
+      restartAutoplay();
+    });
+  }
+
+  slider.addEventListener("mouseenter", () => {
+    isPaused = true;
+    stopAutoplay();
+  });
+
+  slider.addEventListener("mouseleave", () => {
+    isPaused = false;
+    startAutoplay();
+  });
+
+  slider.addEventListener("focusin", () => {
+    isPaused = true;
+    stopAutoplay();
+  });
+
+  slider.addEventListener("focusout", (event) => {
+    if (!slider.contains(event.relatedTarget)) {
+      isPaused = false;
+      startAutoplay();
+    }
+  });
+
+  slider.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      goTo(currentIndex - 1);
+      restartAutoplay();
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      goTo(currentIndex + 1);
+      restartAutoplay();
+    }
+  });
+
+  // Pointer drag / swipe support
+  track.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    pointerPending = true;
+    isDragging = false;
+    activePointerId = event.pointerId;
+    pointerStartX = event.clientX;
+    pointerStartY = event.clientY;
+    dragDeltaX = 0;
+    baseTranslateX = -currentIndex * getStepWidth();
+  });
+
+  window.addEventListener("pointermove", (event) => {
+    if ((!pointerPending && !isDragging) || event.pointerId !== activePointerId) return;
+    const dx = event.clientX - pointerStartX;
+    const dy = event.clientY - pointerStartY;
+
+    if (pointerPending) {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      if (Math.abs(dy) > Math.abs(dx)) {
+        pointerPending = false;
+        activePointerId = null;
+        return;
+      }
+      pointerPending = false;
+      isDragging = true;
+      track.classList.add("is-dragging");
+      stopAutoplay();
+    }
+
+    dragDeltaX = dx;
+    const dampened =
+      (currentIndex === 0 && dragDeltaX > 0) ||
+      (currentIndex === maxIndex && dragDeltaX < 0)
+        ? dragDeltaX * 0.25
+        : dragDeltaX;
+    track.style.transform = `translate3d(${baseTranslateX + dampened}px, 0, 0)`;
+  });
+
+  function finishDrag(event) {
+    if (event && event.pointerId !== activePointerId) return;
+    if (pointerPending) {
+      pointerPending = false;
+      activePointerId = null;
+      return;
+    }
+    if (!isDragging) return;
+    isDragging = false;
+    activePointerId = null;
+    track.classList.remove("is-dragging");
+
+    const threshold = Math.min(90, viewport.getBoundingClientRect().width * 0.16);
+    if (dragDeltaX < -threshold) {
+      goTo(currentIndex + 1);
+    } else if (dragDeltaX > threshold) {
+      goTo(currentIndex - 1);
+    } else {
+      updateUI(true);
+    }
+    dragDeltaX = 0;
+    startAutoplay();
+  }
+
+  window.addEventListener("pointerup", finishDrag);
+  window.addEventListener("pointercancel", finishDrag);
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      stopAutoplay();
+    } else {
+      startAutoplay();
+    }
+  });
+
+  let resizeTimer = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      const nextPerView = getPerView();
+      const viewChanged = nextPerView !== perView;
+      perView = nextPerView;
+      maxIndex = Math.max(0, totalSlides - perView);
+      if (currentIndex > maxIndex) {
+        currentIndex = maxIndex;
+      }
+      if (viewChanged) {
+        renderDots();
+      }
+      updateUI(false);
+    }, 100);
+  });
+
+  renderDots();
+  updateUI(false);
+  startAutoplay();
+}
+
+/* ================= 6. FAQ ACCORDION ================= */
 function initFaqAccordion() {
   const items = document.querySelectorAll("#faqAccordion .accordion-item");
 

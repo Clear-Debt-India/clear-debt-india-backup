@@ -768,34 +768,266 @@ input[type="range"] {
   color: var(--text-muted);
 }
 
-/* ================= TESTIMONIALS ================= */
-.testimonials-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+/* ================= TESTIMONIALS SLIDER ================= */
+.testimonials-slider {
+  position: relative;
+  outline: none;
+}
+
+.slider-viewport {
+  overflow: hidden;
+  padding: 0.4rem 0.25rem 0.9rem;
+  margin: -0.4rem -0.25rem 0;
+  touch-action: pan-y;
+}
+
+.slider-track {
+  display: flex;
+  align-items: stretch;
   gap: 1.5rem;
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+  cursor: grab;
+}
+
+.slider-track.is-dragging {
+  transition: none;
+  cursor: grabbing;
+}
+
+.slider-track.is-dragging .testimonial-card {
+  user-select: none;
 }
 
 .testimonial-card {
+  position: relative;
+  flex: 0 0 calc(50% - 0.75rem);
+  min-width: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  padding: 1.85rem;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  box-shadow: 0 10px 28px rgba(16, 41, 71, 0.06);
+  overflow: hidden;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.testimonial-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--teal) 0%, var(--emerald) 100%);
+  opacity: 0.85;
+}
+
+.testimonial-card:hover {
+  border-color: rgba(11, 122, 85, 0.32);
+  box-shadow: 0 14px 34px rgba(16, 41, 71, 0.1);
+}
+
+.testimonial-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.testimonial-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.quote-icon {
+  color: var(--emerald);
+  opacity: 0.85;
+  flex-shrink: 0;
+}
+
+.testimonial-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--teal);
+  background: var(--accent-soft);
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+}
+
+.testimonial-title {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--text-heading);
+  line-height: 1.35;
 }
 
 .quote {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
   color: var(--text-main);
-  font-size: 0.95rem;
-  margin-bottom: 1.25rem;
+  font-size: 0.94rem;
+  line-height: 1.65;
+  margin-bottom: 0;
+}
+
+.quote-hi {
+  font-family: "Noto Sans Devanagari", "Nirmala UI", "Kohinoor Devanagari", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 0.96rem;
+  line-height: 1.75;
+}
+
+.quote-featured {
+  flex: 1;
+  justify-content: center;
+  font-size: 1.08rem;
+  line-height: 1.75;
+  color: var(--text-heading);
+}
+
+.client-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-top: auto;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--border);
+}
+
+.client-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--navy) 0%, var(--teal) 100%);
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 0.88rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  letter-spacing: 0.03em;
 }
 
 .client-meta strong {
   display: block;
   color: var(--text-heading);
+  font-size: 0.96rem;
+  line-height: 1.25;
 }
 
-.client-meta span {
-  font-size: 0.83rem;
+.client-meta > div > span {
+  font-size: 0.82rem;
   color: var(--teal);
   font-weight: 600;
+}
+
+.slider-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.15rem;
+}
+
+.slider-counter {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  min-width: 72px;
+}
+
+.slider-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  flex: 1;
+}
+
+.slider-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  border: none;
+  background: var(--border-input);
+  cursor: pointer;
+  padding: 0;
+  transition: width 0.28s ease, background-color 0.28s ease;
+}
+
+.slider-dot:hover {
+  background: var(--teal);
+  opacity: 0.7;
+}
+
+.slider-dot[aria-selected="true"] {
+  width: 28px;
+  background: var(--teal);
+  opacity: 1;
+}
+
+.slider-arrows {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.slider-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-input);
+  background: var(--bg-surface);
+  color: var(--text-heading);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(16, 41, 71, 0.06);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.slider-btn:hover {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #FFFFFF;
+}
+
+.slider-btn:active {
+  transform: scale(0.95);
+}
+
+.slider-btn:focus-visible,
+.slider-dot:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.slider-progress {
+  margin-top: 1rem;
+  height: 3px;
+  background: var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.slider-progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--teal) 0%, var(--emerald) 100%);
+  border-radius: 999px;
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* ================= FAQ ACCORDION ================= */
@@ -983,9 +1215,12 @@ input[type="range"] {
 @media (max-width: 960px) {
   .hero-grid,
   .services-grid,
-  .testimonials-grid,
   .footer-grid {
     grid-template-columns: 1fr;
+  }
+
+  .testimonial-card {
+    flex: 0 0 100%;
   }
 
   .steps-grid {
@@ -1075,6 +1310,30 @@ input[type="range"] {
 
   .simple-calc-btn {
     width: 100%;
+  }
+
+  .testimonial-card {
+    padding: 1.45rem;
+  }
+
+  .slider-controls {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .slider-counter {
+    order: 1;
+    min-width: auto;
+  }
+
+  .slider-arrows {
+    order: 2;
+  }
+
+  .slider-dots {
+    order: 3;
+    flex-basis: 100%;
+    padding-top: 0.25rem;
   }
 }
 
